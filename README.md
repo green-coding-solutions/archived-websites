@@ -86,8 +86,14 @@ VERSION             name and counts
 ```
 
 The data set 2026-12-23 has the 350 pages of 70 sites, 19729 resources and
-972 MB of bodies (1.1 GB on disk). `dataset.txt` names it with the sha256 of
-its SHA256SUMS.
+972 MB of bodies (1.1 GB on disk). The data set 2026-12-23b adds skelbiu.lt,
+3bmeteo.com, kooora.com and digicert.com: 370 pages of 74 sites, 21178
+resources and 1000 MB of bodies, with every resource of 2026-12-23 unchanged.
+Batches 001 to 009 replay 2026-12-23, batch 010 replays 2026-12-23b.
+`dataset.txt` names the newest data set with the sha256 of its SHA256SUMS.
+The `data` step compares the image with `dataset.txt` of the commit the run
+cloned, so a batch only runs from a commit whose `dataset.txt` names the data
+set of its image.
 
 `tools/build-data-image.sh <data set folder>` builds the proxy image with the
 data set inside (`data-image/Dockerfile`: the pinned mitmproxy image plus the
