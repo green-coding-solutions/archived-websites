@@ -90,10 +90,12 @@ The data set 2026-12-23 has the 350 pages of 70 sites, 19729 resources and
 3bmeteo.com, kooora.com and digicert.com: 370 pages of 74 sites, 21178
 resources and 1000 MB of bodies, with every resource of 2026-12-23 unchanged.
 Batches 001 to 009 replay 2026-12-23, batch 010 replays 2026-12-23b.
-`dataset.txt` names the newest data set with the sha256 of its SHA256SUMS.
-The `data` step compares the image with `dataset.txt` of the commit the run
-cloned, so a batch only runs from a commit whose `dataset.txt` names the data
-set of its image.
+`dataset.txt` lists every published data set with the sha256 of its
+SHA256SUMS, newest first. New batches get the newest one. The `data` step
+checks that the image holds one of the data sets `dataset.txt` lists, so every
+batch runs from main, whichever data set its image holds. A newer data set
+keeps every resource of the older ones unchanged, so the manifests fit all of
+them, and a page that only a newer data set has fails in an older image.
 
 `tools/build-data-image.sh <data set folder>` builds the proxy image with the
 data set inside (`data-image/Dockerfile`: the pinned mitmproxy image plus the

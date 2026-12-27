@@ -35,7 +35,7 @@ SUBMIT = Path('/home/didi/code/gmt-helpers/api/submit_software.py')
 GMT_PY = Path('/home/didi/code/green-metrics-tool/venv/bin/python')
 REPO_URL = 'https://github.com/green-coding-solutions/archived-websites'
 # The proxy image with the data set inside (tools/build-data-image.sh). Its tag
-# is the name of the data set in dataset.txt.
+# is the name of the newest data set, the first line of dataset.txt.
 DATA_IMAGE = 'ribalba/archived-websites-data:' + (REPO / 'dataset.txt').read_text().split()[0]
 STAGES = [('begin', True), ('visit', False), ('shot', True), ('scroll', False), ('sshot', True)]
 

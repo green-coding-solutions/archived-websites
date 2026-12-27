@@ -29,6 +29,8 @@
 # written in the begin step of the next page, or in the end step. Only pages
 # with ok have measured phases worth reading. A failed page still idles through
 # both measured phases, so that the timing of the pages after it stays the same.
+# A screenshot whose window title is one of Firefox's own error pages fails the
+# page too, with failed:shot or failed:sshot (see error_title).
 # The other notes of a page:
 #
 #   archive-page <page> START <url>
@@ -69,6 +71,16 @@ mkdir -p "$STATE_DIR"
 
 note() { printf '%s archive-page %s %s\n' "$(date +%s%6N)" "$PAGE" "$*"; }
 log()  { printf '[visit %s] %s\n' "$PAGE" "$*"; }
+
+# The document titles of Firefox 155's own error pages, en-US
+# (localization/en-US/toolkit/neterror/netError.ftl and
+# localization/en-US/browser/aboutTabCrashed.ftl in its omni.ja files). A visit
+# that ends on one of them did not measure the archived page. In the first
+# cluster runs bbc.co.uk 2016 redirected by script to www.bbc.com, which the
+# data set does not have, and the shot showed "Problem loading page" while the
+# RESULT still said ok.
+FIREFOX_ERROR_TITLES='^ ?(Problem loading page|Warning: Potential Security Risk Ahead|Did Not Connect: Potential Security Issue|Blocked Page|Log in to network|Invalid URL|Tab crash reporter) ?$'
+error_title() { [[ "$1" =~ $FIREFOX_ERROR_TITLES ]]; }
 
 fail() {
     local stage="$1"; shift
@@ -164,6 +176,7 @@ PY
 )"
         fi
         note "SHOT ${which} sd=${sd}${changed} title=${title}"
+        error_title "$title" && fail "$STAGE" "Firefox showed its error page '${title}'"
         bash "${HERE}/upload-screenshot.sh" "$png" parrot "$variant" "${SITE:-$URL}" "${SCREENSHOT_URL:-off}"
     else
         note "SHOT ${which} none"

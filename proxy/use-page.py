@@ -7,9 +7,15 @@ is fetched: the archived content was saved once, and every run replays that copy
 
 The script checks every resource of the page's manifest against the data set:
 it must be there with the status and length of the manifest, and its files must
-have the sha256 that SHA256SUMS of the data set gives, and the sha256 of
-SHA256SUMS must be the one in dataset.txt of the repository, so that a run
-cannot replay another data set than the one pages.csv belongs to. Then it writes
+have the sha256 that SHA256SUMS of the data set gives. dataset.txt of the
+repository lists every published data set, newest first, each with the sha256
+of its SHA256SUMS. The image's data set must be one of them, so that a run
+cannot replay a data set that does not belong to the repository. A newer data
+set keeps every resource of the older ones unchanged, so the manifests of the
+repository fit every data set listed. A page that only a newer data set has
+fails in the image of an older one, because its resources are missing there.
+So every batch runs from the newest commit, whichever data set its image
+holds. Then it writes
 /tmp/archive/page.json, which switches proxy/addon.py to this page, and prints
 
     archive-page <page> DATA ok 118/118 2.41 MB set 2026-12-23 sums 4b2ebc700a33
@@ -78,10 +84,11 @@ def main():
         name = open(f'{DATA}/VERSION').readline().split()[-1]
         full = sha256(f'{DATA}/SHA256SUMS')
         set_sums = full[:12]
-        want_name, want_sums = open(f'{REPO}/dataset.txt').read().split()[:2]
+        with open(f'{REPO}/dataset.txt') as f:
+            published = [tuple(l.split()[:2]) for l in f if l.strip()]
         asked, ok, nbytes, bad = check(page, ts)
-        if (name, full) != (want_name, want_sums):
-            verdict, reason = 'failed', f'data set {name} {set_sums} is not {want_name} {want_sums[:12]}'
+        if (name, full) not in published:
+            verdict, reason = 'failed', f'data set {name} {set_sums} is not in dataset.txt'
         elif bad:
             verdict, reason = 'failed', f'{len(bad)} resources missing or changed'
         else:
