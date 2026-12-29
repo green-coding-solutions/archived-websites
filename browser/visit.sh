@@ -46,7 +46,8 @@
 # to the screenshot server (1000-websites screenshot-server/), driver parrot,
 # variant archive-<year> and archive-<year>-scroll, filed under the site, so
 # that the five years of a site sit next to each other and next to its live
-# shots from 1000-websites.
+# shots from 1000-websites. ARCHIVE_VARIANT replaces archive-<year>, for the
+# batches of tools/era-batch.py that measure in another Firefox.
 set -uo pipefail
 
 STAGE="${1:-}"
@@ -153,8 +154,8 @@ measured() {
 }
 
 shot() {
-    local which="$1" variant="archive-${YEAR}" png=/tmp/review-screenshot.png first=/tmp/review-screenshot-visit.png sd title changed=""
-    [[ "$which" == scroll ]] && variant="archive-${YEAR}-scroll"
+    local which="$1" variant="${ARCHIVE_VARIANT:-archive-${YEAR}}" png=/tmp/review-screenshot.png first=/tmp/review-screenshot-visit.png sd title changed=""
+    [[ "$which" == scroll ]] && variant="${variant}-scroll"
     [[ "$which" == visit ]] && rm -f "$first"
     PARROT_WINDOW_CLASS=firefox bash "${HERE}/screenshot.sh" "$png"
     if [[ -s "$png" ]]; then

@@ -160,6 +160,32 @@ screenshots also go to the screenshot server of 1000-websites (driver `parrot`, 
 `archive-<year>` and `archive-<year>-scroll`), filed under the site, so that the
 five years of a site sit next to each other and next to its live screenshots.
 
+## Pages in the Firefox of their time
+
+The `archive-*` batches show every page in Firefox 155. The `era-*` batches
+measure the pages of 2011, 2016 and 2021 in Firefox 8.0.1, 50.0.2 and 94.0.2,
+the releases that were current when the pages were captured.
+
+```bash
+tools/era-batch.py       # writes batches/era-*.yml and batches/era-index.csv
+```
+
+`browser/old-firefox.sh` replaces the image's Firefox in a setup command. It
+downloads the release from Mozilla's archive, checks its sha256 and writes a
+profile with the preferences of `make-template-profile.sh`. The container, the
+Parrot macros, the phases and the replayed bytes stay the same. Firefox 8 only
+speaks TLS 1.0, so its batches start the proxy with `proxy/start-old-tls.sh`.
+
+Every era batch has one visit to about:blank (page `blank`), which shows what
+the browser and Parrot cost without a page. `era-ff155-1` measures 15 of the
+pages in Firefox 155 again, to check that the machine still gives the numbers
+of the `archive-*` batches. The screenshots have the variants
+`archive-<year>-ff<version>`.
+
+An old Firefox asks for slightly other files than the recording Firefox, for
+example other font formats. The REPLAY note counts them as missing. There is no
+GPU in the container, so all versions draw in software.
+
 ## Trying a batch without GMT
 
 `tools/podman-run.py` runs a batch file the way GMT would, with podman, on a
