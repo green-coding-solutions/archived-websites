@@ -26,6 +26,7 @@ BATCHES = 2                    # per Firefox
 FIREFOX = {'2011': '8.0.1', '2016': '50.0.2', '2021': '94.0.2'}
 BROKEN = {'0085-2016-0'}       # redirects to www.bbc.com, not in the data
 NOT_IN_SET = {'62'}            # w3.org came with a later data set
+REDO = {'0265-2011-0', '0509-2011-0'}  # measured again after old-firefox.sh silenced the dialogs
 ANCHOR = {'20', '108', '441', '456', '751'}  # the sites of the pilot on 2026-12-29
 BLANK = dict(page='blank', pos='0', host='blank', site='blank', year='0000', ts='0', url='about:blank', resources='0')
 
@@ -70,6 +71,8 @@ def main():
         random.Random(year).shuffle(pages)
         for i in range(BATCHES):
             write(f'era-ff{version.split(".")[0]}-{i + 1}', version, pages[i::BATCHES], index)
+    # Both showed a dialog of Firefox 8 on top of the page in era-ff8-1 and -2.
+    write('era-ff8-3', '8.0.1', [r for r in rows if r['page'] in REDO], index)
     write('era-ff155-1', '155.0.1', [r for r in rows if r['pos'] in ANCHOR and r['year'] in FIREFOX], index)
     with open(REPO / 'batches' / 'era-index.csv', 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(index[0]))

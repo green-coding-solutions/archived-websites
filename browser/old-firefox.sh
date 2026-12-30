@@ -66,6 +66,9 @@ extra = [
     ('network.proxy.ssl', '"127.0.0.1"'), ('network.proxy.ssl_port', '1'),
     # the two information bars of Firefox 8's first starts
     ('browser.rights.3.shown', 'true'), ('toolkit.telemetry.prompted', '2'), ('toolkit.telemetry.rejected', 'true'),
+    # two modal dialogs of Firefox 8 that covered a page: http parts in an https
+    # page (surveymonkey.com 2011) and a user name in the URL (ssa.gov 2011)
+    ('security.warn_viewing_mixed', 'false'), ('network.http.phishy-userpass-length', '255'),
 ]
 with open(out, 'a', encoding='utf-8') as f:
     f.writelines(f'user_pref("{k}", {v});\n' for k, v in extra)
