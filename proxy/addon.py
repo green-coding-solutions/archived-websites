@@ -21,6 +21,9 @@ way it was judged usable there:
   - POST and other writes get an empty 204, they cannot be archived
   - OPTIONS gets a 204 with permissive CORS headers, and every answer carries
     them, since the archived bodies come from one origin now
+  - a body in brotli or zstd is sent as gzip to a browser that does not accept
+    the first two, as the server itself would have done. Firefox 8 knows
+    neither and Firefox 50 and 94 do not know zstd
   - requests to Mozilla's own services (telemetry, Remote Settings, updates)
     get a 404, so that the browser's housekeeping cannot reach the network
 
@@ -36,6 +39,7 @@ import re
 import time
 
 from mitmproxy import http
+from mitmproxy.net import encoding
 
 D = '/tmp/archive'
 DATA = '/archive-data'
@@ -55,6 +59,15 @@ def load(k):
             return meta, f.read()
     except FileNotFoundError:
         return None
+
+
+def acceptable(meta, body, accept):
+    """The headers and body in an encoding the browser asked for."""
+    enc = next((v.strip().lower() for k, v in meta['headers'] if k.lower() == 'content-encoding'), '')
+    if enc not in ('br', 'zstd') or not body or enc in re.split(r'[,;\s]+', accept.lower()):
+        return meta, body
+    headers = [(k, 'gzip' if k.lower() == 'content-encoding' else v) for k, v in meta['headers']]
+    return dict(meta, headers=headers), encoding.encode(encoding.decode(body, enc), 'gzip')
 
 
 class Replay:
@@ -111,7 +124,7 @@ class Replay:
                 meta, body, src = dict(status=404, headers=[]), b'', 'missing'
             else:
                 st['cached'] += 1
-                (meta, body), src = x, 'cache'
+                (meta, body), src = acceptable(*x, r.headers.get('accept-encoding', '')), 'cache'
         headers = {**dict((k, v) for k, v in meta['headers']), **cors}
         flow.response = http.Response.make(meta['status'], b'', headers)
         if r.method != 'HEAD':

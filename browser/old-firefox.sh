@@ -69,6 +69,11 @@ extra = [
     # two modal dialogs of Firefox 8 that covered a page: http parts in an https
     # page (surveymonkey.com 2011) and a user name in the URL (ssa.gov 2011)
     ('security.warn_viewing_mixed', 'false'), ('network.http.phishy-userpass-length', '255'),
+    # the modal question whether to stop a slow script (digicert.com 2026), which
+    # Firefox 155 does not ask either
+    ('dom.max_script_run_time', '0'),
+    # the hint of Firefox 50 on its Reader View, on top of dreamhost.com 2011
+    ('browser.reader.detectedFirstArticle', 'true'),
 ]
 with open(out, 'a', encoding='utf-8') as f:
     f.writelines(f'user_pref("{k}", {v});\n' for k, v in extra)

@@ -32,7 +32,7 @@ NOTE = re.compile(r'^\d{16} ')
 
 
 def sh(*cmd, check=True):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
     if check and r.returncode:
         sys.exit(f'{" ".join(cmd)} failed: {r.stderr.strip()[-500:]}')
     return r
@@ -96,7 +96,7 @@ def main():
                     sys.exit(f'{svc} never became healthy')
             for cmd in conf.get('setup-commands', []):
                 t0 = time.time()
-                r = subprocess.run(exec_argv(names[svc], cmd), capture_output=True, text=True)
+                r = subprocess.run(exec_argv(names[svc], cmd), capture_output=True, text=True, errors='replace')
                 log.write(f'## setup {svc}: {cmd["command"]} ({time.time() - t0:.1f} s, exit {r.returncode})\n{r.stdout}{r.stderr}\n')
                 log.flush()
                 if r.returncode:
@@ -108,7 +108,7 @@ def main():
             c0 = {svc: cpu(n) for svc, n in names.items()}
             t0 = time.time()
             for cmd in step['commands']:
-                r = subprocess.run(exec_argv(names[step['container']], cmd), capture_output=True, text=True)
+                r = subprocess.run(exec_argv(names[step['container']], cmd), capture_output=True, text=True, errors='replace')
                 log.write(f'## {step["name"]} (exit {r.returncode})\n{r.stdout}{r.stderr}\n')
                 for line in r.stdout.splitlines():
                     if NOTE.match(line) and cmd.get('read-notes-stdout'):

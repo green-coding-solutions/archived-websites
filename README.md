@@ -164,7 +164,10 @@ five years of a site sit next to each other and next to its live screenshots.
 
 The `archive-*` batches show every page in Firefox 155. The `era-*` batches
 measure the pages of 2011, 2016 and 2021 in Firefox 8.0.1, 50.0.2 and 94.0.2,
-the releases that were current when the pages were captured.
+the releases that were current when the pages were captured. Later era batches
+(`era-ff8-4` to `-11`, `era-ff50-3` to `-10`, `era-ff94-3` to `-10`) measure the
+pages of the four other years in each of these releases, so that every page has
+been shown by all four versions.
 
 ```bash
 tools/era-batch.py       # writes batches/era-*.yml and batches/era-index.csv
@@ -175,11 +178,14 @@ downloads the release from Mozilla's archive, checks its sha256 and writes a
 profile with the preferences of `make-template-profile.sh`. The container, the
 Parrot macros, the phases and the replayed bytes stay the same. Firefox 8 only
 speaks TLS 1.0, so its batches start the proxy with `proxy/start-old-tls.sh`.
+The proxy sends a file saved in brotli or zstd as gzip to a browser that does
+not accept these.
 
 Every era batch has one visit to about:blank (page `blank`), which shows what
 the browser and Parrot cost without a page. `era-ff155-1` measures 15 of the
 pages in Firefox 155 again, to check that the machine still gives the numbers
-of the `archive-*` batches. The screenshots have the variants
+of the `archive-*` batches. `era-ff155-2` has ten visits to about:blank and no
+page. The screenshots have the variants
 `archive-<year>-ff<version>`.
 
 An old Firefox asks for slightly other files than the recording Firefox, for
