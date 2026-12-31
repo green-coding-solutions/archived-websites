@@ -192,6 +192,27 @@ An old Firefox asks for slightly other files than the recording Firefox, for
 example other font formats. The REPLAY note counts them as missing. There is no
 GPU in the container, so all versions draw in software.
 
+## Pages without images or without scripts
+
+The `without-*` batches show the pages of 2026 in Firefox 155 again, once
+without images and once without JavaScript. Compared with the complete pages in
+the `archive-*` batches they show how much of a visit each part causes.
+
+```bash
+tools/without-batch.py   # writes batches/without-*.yml and batches/without-index.csv
+```
+
+`ARCHIVE_WITHOUT=images` or `ARCHIVE_WITHOUT=scripts` makes
+`browser/fresh-profile.sh` switch the part off in the profile of the visit
+(`permissions.default.image` or `javascript.enabled`). Without scripts a page
+also misses everything its scripts would have loaded, images included, so the
+two effects do not add up to the whole page. Videos and drawings
+written into the HTML stay when images are off. In the trial five pages stayed
+nearly empty without scripts (0019, 0525, 0544, 0639, 1000). 0373 redirects to a
+page that is not in the data set and fails, and 0085 stays on bbc.co.uk instead
+of going on to bbc.com. The screenshots have the variants
+`archive-2026-noimages` and `archive-2026-noscripts`.
+
 ## Trying a batch without GMT
 
 `tools/podman-run.py` runs a batch file the way GMT would, with podman, on a
